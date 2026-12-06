@@ -2,8 +2,7 @@
 """
 flow_ranger_recorder.py  --  Fliegen, aufzeichnen, nachfliegen
 ==============================================================
-Version 3.3 vom 19.09.2026. Version 3.1 liegt unverändert als
-flow_ranger_recorder_v3_1.py daneben.
+Version 3.3 vom 19.09.2026. Ältere Versionen stehen im Git-Verlauf.
 
 Neu in 3.3: Der Kalman-Reset vor dem Start wird geprüft (wie im
 Heimflug-Skript 2.3). Vorher setzt das Skript den Startpunkt
@@ -1382,7 +1381,11 @@ def fliegen(pad, modus, stempel, frames=None):
         countdown = COUNTDOWN_REPLAY
         start_hoehe = frames[0][3]
         vorrat = iter(frames)
-        befehl = lambda: next(vorrat, None)
+
+        def naechster_frame():
+            return next(vorrat, None)
+
+        befehl = naechster_frame
 
     cflib.crtp.init_drivers()
     sag('  Verbinde mit %s ...' % URI)

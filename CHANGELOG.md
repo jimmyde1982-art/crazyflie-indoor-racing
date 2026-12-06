@@ -22,6 +22,19 @@ Hier steht, was sich zwischen den Versionen geändert hat.
   - Neue Startoption `maxakku` (ohne Akkuprüfung)
 - `30_fliegen.py`: schnelleres Drehen (MAX_YAW 90 → 150 °/s), Imports und `print()` aufgeräumt
 - `tests/test_bremsen.py`: Sensorwerte laufen jetzt wie im Flug durch den Abstandsfilter; zwei neue Tests für den Filter
+- `ruff check` ist in der GitHub-Prüfung jetzt verbindlich (vorher nur Hinweis)
+- pytest, ruff und mypy sind in `requirements-dev.txt` auf feste Versionen
+  festgelegt, damit ein Werkzeug-Update die Prüfung nicht ohne Codeänderung
+  rot färbt
+
+### Behoben
+- `30_fliegen.py`: Importe sortiert, zwei Vergleiche umgedreht und die
+  Schleifenvariable `l` in `logger` umbenannt (ruff-Meldungen)
+- Typ-Angaben für `_zeilen`, `decke_puffer`, `verlauf` und `nullpunkt`
+  ergänzt – mypy läuft damit ohne Meldung durch
+- `flow_ranger_recorder.py`: Lambda durch eine Funktion ersetzt (ruff-Meldung)
+- README: Funkadresse gilt für alle vier Flugskripte; interne Upload-Anleitung
+  `ANLEITUNG.txt` entfernt
 
 ## 2026-09 – Erste Version
 

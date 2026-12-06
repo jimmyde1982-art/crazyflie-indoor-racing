@@ -54,7 +54,7 @@ Alle Tasten und Optionen stehen ausführlich am Anfang der jeweiligen Datei.
 
 ### Funkadresse
 
-In `race_indoor.py` und `30_fliegen.py` ist die Standardadresse `radio://0/80/2M/E7E7E7E7E7`. Wenn deine Drohne eine andere hat, gibst du sie so an:
+In `race_indoor.py`, `30_fliegen.py`, `flow_ranger_recorder.py` und `flow_ranger_heimflug.py` ist die Standardadresse `radio://0/80/2M/E7E7E7E7E7`. Wenn deine Drohne eine andere hat, gibst du sie so an:
 
 ```bash
 # Windows (PowerShell)
