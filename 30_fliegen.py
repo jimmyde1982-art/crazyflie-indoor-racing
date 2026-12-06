@@ -78,9 +78,8 @@ import sys
 import time
 from datetime import datetime
 
-import pygame
-
 import cflib.crtp
+import pygame
 from cflib.crazyflie import Crazyflie
 from cflib.crazyflie.log import LogConfig
 from cflib.crazyflie.syncCrazyflie import SyncCrazyflie
@@ -174,7 +173,7 @@ decke_zuletzt = [0.0]
 #   (dann bleiben immer noch 16 cm Luft).
 MAX_HOEHE = 2.20
 MAX_SPEED = 0.70
-MAX_YAW = 90.0
+MAX_YAW = 150.0
 
 TAKT = 0.03             # 33 Steuerbefehle pro Sekunde. Nicht erhoehen -
                         # mehr Funkverkehr hat frueher zu Abrissen gefuehrt,
@@ -380,7 +379,7 @@ def nullpunkt_messen(pad):
               % groesster)
     else:
         print('Sticks stehen sauber auf null.')
-    print('')
+    print()
 
 
 def stick(pad, name):
@@ -968,7 +967,7 @@ def main():
           % (START_HOEHE,
              '   (tief - achte auf Zappeln beim Abheben)'
              if START_HOEHE < 0.35 else ''))
-    print('')
+    print()
 
     nullpunkt_messen(pad)
 
@@ -988,20 +987,20 @@ def main():
         vorhanden, fehlen = log_variablen_pruefen(cf, wunsch)
 
         if 'range.zrange' not in vorhanden:
-            print('')
+            print()
             print('  !!! KEIN FLOW-DECK ERKANNT !!!')
             print('  Ohne Hoehenmesser kann dieses Skript nicht fliegen.')
             print('  Deck sauber aufstecken, Drohne aus und wieder an.')
-            print('')
+            print()
             return
 
         if fehlen:
-            print('')
+            print()
             print('  Kein Multi-Ranger erkannt (es fehlen: %s).'
                   % ', '.join(n.split('.')[1] for n in fehlen))
             print('  Wand- und Deckenschutz sind damit AUS - die Drohne')
             print('  bremst vor nichts. Du fliegst komplett auf Sicht.')
-            print('')
+            print()
             SCHUTZ_AN = False
             DECKE_AN = False
 
@@ -1043,7 +1042,7 @@ def main():
         # sieht wie ein Steuerungsproblem aus: sie haelt die Hoehe nicht,
         # sackt weg und schiesst dann ueber.
         volt = d['vbat']
-        print('')
+        print()
         if volt <= 0:
             print('Akku: kein Messwert.')
         elif volt < 3.75:
@@ -1058,13 +1057,13 @@ def main():
             print('  Fuer einen Vergleichsflug lieber erst laden.')
         else:
             print('Akku %.2f V   gut' % volt)
-        print('')
+        print()
 
-        print('')
+        print()
         print('  A = starten    B = landen    START = NOT-AUS')
         print('  Y = naechste Einstellung     X = vorherige')
         print('  LB halten = Schleichgang')
-        print('')
+        print()
         print('  FIGUREN auf dem Steuerkreuz (nur im Flug):')
         print('    links  Kreis        rechts  liegende Acht')
         print('    hoch   Spirale      runter  Auf und Ab')
@@ -1073,15 +1072,15 @@ def main():
               'Spirale %.2f  Auf-Ab %.2f m'
               % (FIGUR_PLATZ['kreis'], FIGUR_PLATZ['acht'],
                  FIGUR_PLATZ['spirale'], FIGUR_PLATZ['aufab']))
-        print('')
+        print()
         print('  RB halten + Steuerkreuz = Trimmung')
-        print('')
+        print()
         print('  FLUGMODUS: %s   (BACK wechselt, auch im Flug)' % modus[0])
         print('    SCHWEBEN   Stick = Tempo. Loslassen -> sie bleibt stehen')
         print('    SPORTLICH  Stick = Neigung (max %.0f Grad). Direkter,'
               % MAX_NEIGUNG)
         print('               aber sie gleitet beim Loslassen aus')
-        print('')
+        print()
         print('  Wandschutz          %s' % ('an' if SCHUTZ_AN else 'AUS'))
         print('  Deckenbremse        %s' % ('an' if DECKE_AN else 'AUS'))
         print('  Boden-Sprung-Ausgl. %s%s'
@@ -1091,11 +1090,11 @@ def main():
                  if BODEN_SPRUNG_AUS
                  else '   (sie schiesst ueber Moebeln hoch)'))
         if not (SCHUTZ_AN and DECKE_AN):
-            print('')
+            print()
             print('  Du fliegst ohne Netz. Sie bremst nicht mehr vor')
             print('  Waenden%s - du bist allein zustaendig.'
                   % ('' if DECKE_AN else ' und Decke'))
-        print('')
+        print()
 
         fliegt = False
         hoehe = START_HOEHE
@@ -1301,13 +1300,13 @@ def main():
             print('\n\nAufzeichnung beendet: %d Messpunkte in %s'
                   % (zeilen, dateiname))
 
-    print('')
+    print()
     print('=' * 60)
     print('Zuletzt geflogen: Einstellung %d - %s'
           % (stufe[0] + 1, STUFEN[stufe[0]]['name']))
     if paket_speichern():
         print('In %s gespeichert.' % PAKET_DATEI)
-    print('')
+    print()
     print('War das die beste? Falls nicht, sag mir einfach die Nummer,')
     print('die sich am besten angefuehlt hat - oder was noch stoert.')
     print('=' * 60)

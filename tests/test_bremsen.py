@@ -4,8 +4,9 @@ Das ist die Funktion, die verhindert, dass die Drohne in eine Wand
 fliegt. Sie ist reine Rechnerei: Abstände rein, erlaubte Geschwindigkeit
 raus. Deshalb lässt sie sich ohne Drohne prüfen.
 
-Die Abstände stehen in self.d in Millimetern, so wie sie vom
-Multi-Ranger kommen. abstand() rechnet daraus Meter.
+Die Abstände kommen in Millimetern, so wie vom Multi-Ranger, über
+_empfangen() herein und laufen dort durch den Sensorfilter. abstand()
+liefert die gefilterten Meter - genau wie im echten Flug.
 """
 
 import pytest
@@ -17,20 +18,26 @@ from flow_ranger_recorder import (
     FlowRanger,
 )
 
+FREI = {
+    'range.front': 8000,
+    'range.back': 8000,
+    'range.left': 8000,
+    'range.right': 8000,
+}
 
-def ranger(**abstaende_mm):
+
+def ranger(*vorher, **abstaende_mm):
     """FlowRanger mit vorgegebenen Sensorwerten, ohne Hardware.
 
     Nicht angegebene Richtungen bekommen 8000 mm = 'nichts gesehen'.
+    vorher: frühere Messpakete (dicts), die zuerst ankommen - damit
+    lässt sich prüfen, wie der Filter auf den Verlauf reagiert.
     """
     r = FlowRanger(None)
-    r.d = {
-        'range.front': 8000,
-        'range.back': 8000,
-        'range.left': 8000,
-        'range.right': 8000,
-    }
-    r.d.update(abstaende_mm)
+    for i, paket in enumerate([*vorher, abstaende_mm]):
+        daten = dict(FREI)
+        daten.update(paket)
+        r._empfangen(100 * i, daten, None)
     return r
 
 
@@ -97,12 +104,34 @@ def test_seitwaerts_wird_genauso_gebremst():
     assert gebremst is True
 
 
-def test_ungueltige_messung_gilt_als_frei():
-    """Werte unter SENSOR_MIN sind keine Messung, sondern Rauschen.
+def test_ausreisser_aus_freier_bahn_setzt_sie_nicht_fest():
+    """Ein Wert unter SENSOR_MIN direkt nach 'nichts gesehen' ist ein
+    Ausreißer: So schnell kann sie nicht an eine Wand kommen.
 
-    abstand() gibt dafür None zurück, und None heißt 'freie Bahn'.
     Wichtig: ein hängender Sensor darf sie nicht mitten im Flug festsetzen.
     """
-    vx, _, gebremst = ranger(**{'range.front': 10}).bremsen(MAX_SPEED, 0.0)
+    vx, _, gebremst = ranger(
+        FREI, **{'range.front': 10}
+    ).bremsen(MAX_SPEED, 0.0)
     assert vx == MAX_SPEED
     assert gebremst is False
+
+
+def test_ganz_nah_nach_nahem_wert_bremst():
+    """War vorher schon etwas nah, heißt ein Wert unter SENSOR_MIN:
+    ganz nah dran. Dann darf sie nicht weiter darauf zu."""
+    vx, _, gebremst = ranger(
+        {'range.front': 200}, **{'range.front': 10}
+    ).bremsen(MAX_SPEED, 0.0)
+    assert vx == 0.0
+    assert gebremst is True
+
+
+def test_32767_nach_nahem_wert_wird_gehalten():
+    """Zu nah meldet der Multi-Ranger als ungültig (32767), das sieht aus
+    wie 'nichts gesehen'. War der letzte Wert nah, wird er gehalten."""
+    vx, _, gebremst = ranger(
+        {'range.front': 120}, **{'range.front': 32767}
+    ).bremsen(MAX_SPEED, 0.0)
+    assert vx == 0.0
+    assert gebremst is True
